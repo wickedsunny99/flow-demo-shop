@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo shop</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Demo shop</h1><p>A small test shop for trying review and QA tools. Nothing here is for sale.</p></header>
+<main>
+  <section id="products" aria-label="Products"></section>
+  <aside id="cart" aria-label="Cart">
+    <h2>Cart</h2>
+    <ul id="lines"></ul>
+    <p>Subtotal <strong id="subtotal">£0.00</strong></p>
+    <form id="coupon-form">
+      <label for="coupon">Coupon code</label>
+      <input id="coupon" name="coupon" autocomplete="off">
+      <button type="submit">Apply</button>
+    </form>
+    <p id="discount-row" hidden>Discount <strong id="discount">£0.00</strong></p>
+    <p>Total <strong id="total">£0.00</strong></p>
+    <button id="checkout" type="button" disabled>Check out</button>
+    <p id="status" role="status"></p>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
