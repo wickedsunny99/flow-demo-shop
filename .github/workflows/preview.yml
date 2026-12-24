@@ -1,0 +1,59 @@
+# Publishes the shop from the gh-pages branch: main at the root, each pull request under /pr-<n>/.
+# For a pull request it then tells GitHub where the preview is (a deployment on the head commit),
+# the way Vercel and Netlify do.
+name: Preview site
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+  deployments: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # A pull request from a fork gets no write access, so it gets no preview.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.SHA }}", path: site }
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages, path: pages }
+      - name: Copy the site into place
+        run: |
+          target="pages${NUMBER:+/pr-$NUMBER}"
+          mkdir -p "$target"
+          cp site/*.html site/*.js site/*.css "$target/"
+          echo "$SHA" > "$target/version.txt"
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish $SHA" || echo "nothing new"
+          git push
+      - name: Wait until it is live
+        run: |
+          url="$SITE/${NUMBER:+pr-$NUMBER/}version.txt"
+          for i in $(seq 1 60); do
+            [ "$(curl -fsS "$url?$i" || true)" = "$SHA" ] && exit 0
+            sleep 5
+          done
+          echo "the site did not update in five minutes" && exit 1
+      - name: Tell GitHub where the preview is
+        if: github.event_name == 'pull_request'
+        run: |
+          id=$(jq -n --arg ref "$SHA" '{ref: $ref, environment: "Preview", auto_merge: false, required_contexts: [], transient_environment: true, production_environment: false}' \
+            | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=success -f environment_url="$SITE/pr-$NUMBER/" --silent
