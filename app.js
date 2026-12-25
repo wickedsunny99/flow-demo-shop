@@ -4,6 +4,9 @@ const PRODUCTS = {
   cap: { name: "Cotton cap", price: 24 },
 };
 
+// Percent off the order.
+const COUPONS = { SAVE10: 10 };
+
 const $ = (id) => document.getElementById(id);
 
 function load() {
@@ -18,6 +21,7 @@ function load() {
 }
 
 let cart = load();
+let coupon = localStorage.getItem("coupon") || "";
 
 function money(n) {
   return "£" + n.toFixed(2);
@@ -25,6 +29,11 @@ function money(n) {
 
 function subtotal() {
   return Object.entries(cart).reduce((sum, [id, n]) => sum + PRODUCTS[id].price * n, 0);
+}
+
+function discount(amount) {
+  if (!Object.hasOwn(COUPONS, coupon)) return 0;
+  return (amount * COUPONS[coupon]) / 100;
 }
 
 function render() {
@@ -43,7 +52,10 @@ function render() {
   const s = subtotal();
   $("empty").hidden = s > 0;
   $("subtotal").textContent = money(s);
-  $("total").textContent = money(s);
+  const off = discount(s);
+  $("discount-row").hidden = off === 0;
+  $("discount").textContent = "−" + money(off);
+  $("total").textContent = money(s - off);
   $("checkout").disabled = s === 0;
 }
 
@@ -54,6 +66,17 @@ function change(id, by) {
   $("status").textContent = "";
   render();
 }
+
+$("coupon-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const code = $("coupon").value.trim().toUpperCase();
+  const known = Object.hasOwn(COUPONS, code);
+  coupon = known ? code : "";
+  localStorage.setItem("coupon", coupon);
+  render();
+  $("coupon").value = "";
+  $("status").textContent = known ? `${code} applied.` : "That code does not work.";
+});
 
 document.addEventListener("click", (e) => {
   const button = e.target.closest("button");
@@ -69,7 +92,8 @@ document.addEventListener("click", (e) => {
   if (button.id === "checkout") {
     const paid = $("total").textContent;
     cart = {};
-    localStorage.removeItem("cart");
+    coupon = "";
+    localStorage.clear();
     render();
     $("status").textContent = `Order placed for ${paid} (demo, no payment).`;
   }
