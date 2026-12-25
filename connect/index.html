@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Create the Watchr QA GitHub App</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:8vh auto;padding:0 20px;color:#111}
+h1{font-size:26px}h2{font-size:19px;margin:32px 0 8px}
+.b{display:inline-block;font:inherit;font-weight:600;padding:12px 22px;border-radius:8px;border:0;background:#1f883d;color:#fff;text-decoration:none;cursor:pointer}
+.g{background:#24292f}#c{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:12px;margin:0 0 12px}</style></head><body>
+<main id="start"><h1>Create the Watchr QA GitHub App</h1>
+<h2>1. Sign in to GitHub</h2><p>Use the account wickedsunny99. Then come back to this tab.</p>
+<a class="b g" href="https://github.com/login" target="_blank" rel="noopener">Open GitHub sign in</a>
+<h2>2. Open the filled-in form</h2><p>On the next page, press the green Create button.</p>
+<form method="post" action="https://github.com/organizations/affinity-labs-dev/settings/apps/new?state=Q9ZBH2nUvOTvw3C0l_23gPNGtf41Limc">
+<input type="hidden" name="manifest" value="{&quot;name&quot;: &quot;Watchr QA&quot;, &quot;url&quot;: &quot;https://watchr.tech&quot;, &quot;description&quot;: &quot;Tests the preview site of each pull request like a customer would, and writes what it found on the pull request.&quot;, &quot;public&quot;: true, &quot;redirect_url&quot;: &quot;https://wickedsunny99.github.io/flow-demo-shop/connect/&quot;, &quot;hook_attributes&quot;: {&quot;url&quot;: &quot;https://agent.watchr.tech/api/github/webhook&quot;, &quot;active&quot;: true}, &quot;callback_urls&quot;: [&quot;https://agent.watchr.tech/settings/integrations&quot;], &quot;request_oauth_on_install&quot;: true, &quot;default_permissions&quot;: {&quot;checks&quot;: &quot;write&quot;, &quot;deployments&quot;: &quot;read&quot;, &quot;pull_requests&quot;: &quot;read&quot;, &quot;metadata&quot;: &quot;read&quot;}, &quot;default_events&quot;: [&quot;pull_request&quot;, &quot;deployment_status&quot;]}"><button class="b">Continue to GitHub</button></form></main>
+<main id="done" hidden><h1>The App is created</h1><p>Copy this one-time code and paste it into your chat with Claude. It works once, and for one hour at most.</p>
+<input id="c" readonly aria-label="One-time code"><button class="b" id="copy">Copy the code</button></main>
+<script>
+const q=new URLSearchParams(location.search),code=q.get('code');
+if(code){start.hidden=true;done.hidden=false;c.value=q.get('state')==="Q9ZBH2nUvOTvw3C0l_23gPNGtf41Limc"?code:'This answer was not expected. Start again.';
+history.replaceState(null,'',location.pathname);
+copy.onclick=async()=>{c.select();try{await navigator.clipboard.writeText(c.value)}catch(e){document.execCommand('copy')}copy.textContent='Copied'}}
+</script></body></html>
