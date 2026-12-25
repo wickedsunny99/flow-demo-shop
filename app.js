@@ -1,49 +1,77 @@
-const PRODUCTS = [
-  { id: "tote", name: "Canvas tote", price: 18.0 },
-  { id: "mug", name: "Enamel mug", price: 12.5 },
-  { id: "cap", name: "Cotton cap", price: 15.0 },
-];
+const PRODUCTS = {
+  tote: { name: "Canvas tote", price: 48 },
+  mug: { name: "Enamel mug", price: 16 },
+  cap: { name: "Cotton cap", price: 24 },
+};
 
-const cart = JSON.parse(localStorage.getItem("cart") || "{}");
+const $ = (id) => document.getElementById(id);
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cart")) || {};
+    return Object.fromEntries(
+      Object.entries(saved).filter(([id, n]) => Object.hasOwn(PRODUCTS, id) && Number.isInteger(n) && n > 0)
+    );
+  } catch {
+    return {};
+  }
+}
+
+let cart = load();
 
 function money(n) {
   return "£" + n.toFixed(2);
 }
 
 function subtotal() {
-  return Object.entries(cart).reduce((sum, [id, qty]) => {
-    const p = PRODUCTS.find((x) => x.id === id);
-    return sum + (p ? p.price * qty : 0);
-  }, 0);
+  return Object.entries(cart).reduce((sum, [id, n]) => sum + PRODUCTS[id].price * n, 0);
 }
 
 function render() {
-  document.getElementById("products").innerHTML = PRODUCTS.map(
-    (p) => `<div class="product"><h3>${p.name}</h3><p>${money(p.price)}</p>
-      <button type="button" data-add="${p.id}">Add to cart</button></div>`
-  ).join("");
-  document.getElementById("lines").innerHTML = Object.entries(cart)
-    .map(([id, qty]) => {
-      const p = PRODUCTS.find((x) => x.id === id);
-      return p ? `<li>${p.name} × ${qty}</li>` : "";
+  $("lines").innerHTML = Object.entries(cart)
+    .map(([id, n]) => {
+      const p = PRODUCTS[id];
+      return `<li><span>${p.name}</span>
+        <span class="step">
+          <button type="button" data-less="${id}" aria-label="One less ${p.name}">−</button>
+          <span>${n}</span>
+          <button type="button" data-add="${id}" data-more aria-label="One more ${p.name}">+</button>
+        </span>
+        <span>${money(p.price * n)}</span></li>`;
     })
     .join("");
   const s = subtotal();
-  document.getElementById("subtotal").textContent = money(s);
-  document.getElementById("total").textContent = money(s);
-  document.getElementById("checkout").disabled = s === 0;
+  $("empty").hidden = s > 0;
+  $("subtotal").textContent = money(s);
+  $("total").textContent = money(s);
+  $("checkout").disabled = s === 0;
+}
+
+function change(id, by) {
+  cart[id] = (cart[id] || 0) + by;
+  if (cart[id] <= 0) delete cart[id];
+  localStorage.setItem("cart", JSON.stringify(cart));
+  $("status").textContent = "";
+  render();
 }
 
 document.addEventListener("click", (e) => {
-  const id = e.target.dataset.add;
-  if (id) {
-    cart[id] = (cart[id] || 0) + 1;
-    localStorage.setItem("cart", JSON.stringify(cart));
-    render();
+  const button = e.target.closest("button");
+  if (!button) return;
+  const { add, less, more } = button.dataset;
+  if (add) change(add, 1);
+  if (less) change(less, -1);
+  // The cart's lines are drawn again: keep the keyboard where it was.
+  if (less || more !== undefined) {
+    const same = less ? `[data-less="${less}"]` : `[data-more][data-add="${add}"]`;
+    (document.querySelector(same) || document.querySelector(`.product [data-add="${less || add}"]`)).focus();
   }
-  if (e.target.id === "checkout") {
-    document.getElementById("status").textContent =
-      "Order placed for " + document.getElementById("total").textContent + " (demo, no payment).";
+  if (button.id === "checkout") {
+    const paid = $("total").textContent;
+    cart = {};
+    localStorage.removeItem("cart");
+    render();
+    $("status").textContent = `Order placed for ${paid} (demo, no payment).`;
   }
 });
 
