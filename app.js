@@ -33,7 +33,7 @@ function subtotal() {
 
 function discount(amount) {
   if (!Object.hasOwn(COUPONS, coupon)) return 0;
-  return (amount * COUPONS[coupon]) / 10;
+  return (amount * COUPONS[coupon]) / 100;
 }
 
 function render() {
