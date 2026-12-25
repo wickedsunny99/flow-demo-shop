@@ -34,8 +34,14 @@
     <h2 id="cart-title">Your cart</h2>
     <ul id="lines"></ul>
     <p id="empty">Your cart is empty.</p>
+    <form id="coupon-form">
+      <label for="coupon">Coupon code</label>
+      <input id="coupon" autocomplete="off" spellcheck="false">
+      <button>Apply</button>
+    </form>
     <dl>
       <div><dt>Subtotal</dt><dd id="subtotal">£0.00</dd></div>
+      <div id="discount-row" hidden><dt>Discount</dt><dd id="discount"></dd></div>
       <div class="total"><dt>Total</dt><dd id="total">£0.00</dd></div>
     </dl>
     <button id="checkout" type="button" disabled>Check out</button>
