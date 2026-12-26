@@ -1,86 +1,102 @@
-const PRODUCTS = [
-  { id: "tote", name: "Canvas tote", price: 18.0 },
-  { id: "mug", name: "Enamel mug", price: 12.5 },
-  { id: "cap", name: "Cotton cap", price: 15.0 },
-];
+const PRODUCTS = {
+  tote: { name: "Canvas tote", price: 48 },
+  mug: { name: "Enamel mug", price: 16 },
+  cap: { name: "Cotton cap", price: 24 },
+};
 
-const cart = JSON.parse(localStorage.getItem("cart") || "{}");
-
-// Percent off the subtotal.
+// Percent off the order.
 const COUPONS = { SAVE10: 10, WELCOME20: 20 };
-let coupon = null;
 
-function discount(s) {
-  if (!coupon) return 0;
-  return s * COUPONS[coupon] / 10;
+const $ = (id) => document.getElementById(id);
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cart")) || {};
+    return Object.fromEntries(
+      Object.entries(saved).filter(([id, n]) => Object.hasOwn(PRODUCTS, id) && Number.isInteger(n) && n > 0)
+    );
+  } catch {
+    return {};
+  }
 }
+
+let cart = load();
+let coupon = localStorage.getItem("coupon") || "";
 
 function money(n) {
   return "£" + n.toFixed(2);
 }
 
 function subtotal() {
-  return Object.entries(cart).reduce((sum, [id, qty]) => {
-    const p = PRODUCTS.find((x) => x.id === id);
-    return sum + (p ? p.price * qty : 0);
-  }, 0);
+  return Object.entries(cart).reduce((sum, [id, n]) => sum + PRODUCTS[id].price * n, 0);
+}
+
+function discount(amount) {
+  if (!Object.hasOwn(COUPONS, coupon)) return 0;
+  return (amount * COUPONS[coupon]) / 10;
 }
 
 function render() {
-  document.getElementById("products").innerHTML = PRODUCTS.map(
-    (p) => `<div class="product"><h3>${p.name}</h3><p>${money(p.price)}</p>
-      <button type="button" data-add="${p.id}">Add to cart</button></div>`
-  ).join("");
-  document.getElementById("lines").innerHTML = Object.entries(cart)
-    .map(([id, qty]) => {
-      const p = PRODUCTS.find((x) => x.id === id);
-      return p ? `<li>${p.name} × ${qty}</li>` : "";
+  $("lines").innerHTML = Object.entries(cart)
+    .map(([id, n]) => {
+      const p = PRODUCTS[id];
+      return `<li><span>${p.name}</span>
+        <span class="step">
+          <button type="button" data-less="${id}" aria-label="One less ${p.name}">−</button>
+          <span>${n}</span>
+          <button type="button" data-add="${id}" data-more aria-label="One more ${p.name}">+</button>
+        </span>
+        <span>${money(p.price * n)}</span></li>`;
     })
     .join("");
   const s = subtotal();
-  const d = discount(s);
-  document.getElementById("subtotal").textContent = money(s);
-  document.getElementById("discount-row").hidden = d === 0;
-  document.getElementById("discount").textContent = "−" + money(d);
-  document.getElementById("total").textContent = money(s - d);
-  document.getElementById("checkout").disabled = s === 0;
+  $("empty").hidden = s > 0;
+  $("subtotal").textContent = money(s);
+  const off = discount(s);
+  $("discount-row").hidden = off === 0;
+  $("discount").textContent = "−" + money(off);
+  $("total").textContent = money(s - off);
+  $("checkout").disabled = s === 0;
 }
 
+function change(id, by) {
+  cart[id] = (cart[id] || 0) + by;
+  if (cart[id] <= 0) delete cart[id];
+  localStorage.setItem("cart", JSON.stringify(cart));
+  $("status").textContent = "";
+  render();
+}
+
+$("coupon-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const code = $("coupon").value.trim().toUpperCase();
+  const known = Object.hasOwn(COUPONS, code);
+  coupon = known ? code : "";
+  localStorage.setItem("coupon", coupon);
+  render();
+  $("coupon").value = "";
+  $("status").textContent = known ? `${code} applied.` : "That code does not work.";
+});
+
 document.addEventListener("click", (e) => {
-  const id = e.target.dataset.add;
-  if (id) {
-    cart[id] = (cart[id] || 0) + 1;
-    localStorage.setItem("cart", JSON.stringify(cart));
-    document.getElementById("coupon-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const code = document.getElementById("coupon").value.trim();
-  if (COUPONS[code]) {
-    coupon = code;
-    document.getElementById("status").textContent = code + " applied.";
-  } else {
-    document.getElementById("status").textContent = "That code does not work.";
+  const button = e.target.closest("button");
+  if (!button) return;
+  const { add, less, more } = button.dataset;
+  if (add) change(add, 1);
+  if (less) change(less, -1);
+  // The cart's lines are drawn again: keep the keyboard where it was.
+  if (less || more !== undefined) {
+    const same = less ? `[data-less="${less}"]` : `[data-more][data-add="${add}"]`;
+    (document.querySelector(same) || document.querySelector(`.product [data-add="${less || add}"]`)).focus();
   }
-  render();
-});
-
-render();
+  if (button.id === "checkout") {
+    const paid = $("total").textContent;
+    cart = {};
+    coupon = "";
+    localStorage.clear();
+    render();
+    $("status").textContent = `Order placed for ${paid} (demo, no payment).`;
   }
-  if (e.target.id === "checkout") {
-    document.getElementById("status").textContent =
-      "Order placed for " + document.getElementById("total").textContent + " (demo, no payment).";
-  }
-});
-
-document.getElementById("coupon-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const code = document.getElementById("coupon").value.trim();
-  if (COUPONS[code]) {
-    coupon = code;
-    document.getElementById("status").textContent = code + " applied.";
-  } else {
-    document.getElementById("status").textContent = "That code does not work.";
-  }
-  render();
 });
 
 render();
