@@ -4,6 +4,9 @@ const PRODUCTS = {
   cap: { name: "Cotton cap", price: 24 },
 };
 
+const DELIVERY = 4.95;
+const FREE_FROM = 60;
+
 const $ = (id) => document.getElementById(id);
 
 function load() {
@@ -27,6 +30,10 @@ function subtotal() {
   return Object.entries(cart).reduce((sum, [id, n]) => sum + PRODUCTS[id].price * n, 0);
 }
 
+function delivery(s) {
+  return s > FREE_FROM ? 0 : DELIVERY;
+}
+
 function render() {
   $("lines").innerHTML = Object.entries(cart)
     .map(([id, n]) => {
@@ -43,7 +50,8 @@ function render() {
   const s = subtotal();
   $("empty").hidden = s > 0;
   $("subtotal").textContent = money(s);
-  $("total").textContent = money(s);
+  $("delivery").textContent = delivery(s) ? money(delivery(s)) : "Free";
+  $("total").textContent = money(s + delivery(s));
   $("checkout").disabled = s === 0;
 }
 
