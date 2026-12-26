@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Goods</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Demo Goods</h1>
+  <p>A demo shop. Nothing here is for sale.</p>
+</header>
+<main>
+  <section class="products" aria-label="Products">
+    <article class="product tote">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M66 78V58a34 34 0 0 1 68 0v20" fill="none" stroke="#14213d" stroke-width="9" stroke-linecap="round"/><path d="M42 74h116l10 106H32z" fill="#fff6e6"/><path d="M42 74h116l1.500 16H40.500z" fill="#f1dfc0"/><circle cx="100" cy="132" r="21" fill="#ff5a36"/><circle cx="66" cy="83" r="4" fill="#14213d"/><circle cx="134" cy="83" r="4" fill="#14213d"/></svg>
+      <div><h2>Canvas tote</h2><p class="price">£48.00</p></div>
+      <button type="button" data-add="tote">Add to cart<span class="sr">: Canvas tote</span></button>
+    </article>
+    <article class="product mug">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M138 88h14a24 24 0 0 1 0 50h-14" fill="none" stroke="#fff" stroke-width="12"/><path d="M50 62h92v82a22 22 0 0 1-22 22H72a22 22 0 0 1-22-22z" fill="#fff"/><path d="M46 58h100v11H46z" rx="5" fill="#14213d"/><path d="M50 108h92v14H50z" fill="#ffc53d"/></svg>
+      <div><h2>Enamel mug</h2><p class="price">£16.00</p></div>
+      <button type="button" data-add="mug">Add to cart<span class="sr">: Enamel mug</span></button>
+    </article>
+    <article class="product cap">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M44 126a56 56 0 0 1 112 0z" fill="#14213d"/><path d="M100 70v56M72 78c-8 14-11 30-11 48M128 78c8 14 11 30 11 48" stroke="#33456f" stroke-width="3" fill="none"/><path d="M40 124h122c16 0 26 8 28 17H62c-14 0-22-6-22-17z" fill="#ff5a36"/><circle cx="100" cy="69" r="6" fill="#ff5a36"/></svg>
+      <div><h2>Cotton cap</h2><p class="price">£24.00</p></div>
+      <button type="button" data-add="cap">Add to cart<span class="sr">: Cotton cap</span></button>
+    </article>
+  </section>
+  <aside class="cart" aria-labelledby="cart-title">
+    <h2 id="cart-title">Your cart</h2>
+    <ul id="lines"></ul>
+    <p id="empty">Your cart is empty.</p>
+    <dl>
+      <div><dt>Subtotal</dt><dd id="subtotal">£0.00</dd></div>
+      <div><dt>Delivery</dt><dd id="delivery">£0.00</dd></div>
+      <div class="total"><dt>Total</dt><dd id="total">£0.00</dd></div>
+    </dl>
+    <p>Free delivery on orders of £60 or more.</p>
+    <button id="checkout" type="button" disabled>Check out</button>
+    <p id="status" role="status"></p>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
